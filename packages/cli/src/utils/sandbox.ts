@@ -200,16 +200,34 @@ export async function start_sandbox(
         process.exit(1);
       }
       const profile = (process.env.SEATBELT_PROFILE ??= 'permissive-open');
-      let profileFile = new URL(`sandbox-macos-${profile}.sb`, import.meta.url)
-        .pathname;
-      // if profile name is not recognized, then look for file under project settings directory
-      if (!BUILTIN_SEATBELT_PROFILES.includes(profile)) {
-        profileFile = path.join(
-          SETTINGS_DIRECTORY_NAME,
-          `sandbox-macos-${profile}.sb`,
-        );
+      let profileFile;
+
+      try {
+        const { getAsset } = require('node:sea');
+        const assetName = `sandbox-macos-${profile}.sb`;
+        const sbContent = Buffer.from(getAsset(assetName));
+
+        const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gemini-cli-sb-'));
+        profileFile = path.join(tempDir, assetName);
+        fs.writeFileSync(profileFile, sbContent);
+
+        process.on('exit', () => {
+          fs.unlinkSync(profileFile);
+          fs.rmdirSync(tempDir);
+        });
+      } catch (e) {
+        if (!BUILTIN_SEATBELT_PROFILES.includes(profile)) {
+          profileFile = path.join(
+            SETTINGS_DIRECTORY_NAME,
+            `sandbox-macos-${profile}.sb`,
+          );
+        } else {
+          profileFile = new URL(`sandbox-macos-${profile}.sb`, import.meta.url)
+            .pathname;
+        }
       }
-      if (!fs.existsSync(profileFile)) {
+
+      if (!profileFile || !fs.existsSync(profileFile)) {
         console.error(
           `ERROR: missing macos seatbelt profile file '${profileFile}'`,
         );

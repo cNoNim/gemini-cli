@@ -1,0 +1,14 @@
+{
+  "main": "scripts/bootstrapper.js",
+  "output": "dist/sea/sea-gemini.blob",
+  "disableExperimentalSEAWarning": true,
+  "assets": {
+    "gemini.js": "bundle/gemini.js",
+    "sandbox-macos-permissive-closed.sb": "packages/cli/src/utils/sandbox-macos-permissive-closed.sb",
+    "sandbox-macos-permissive-open.sb": "packages/cli/src/utils/sandbox-macos-permissive-open.sb",
+    "sandbox-macos-permissive-proxied.sb": "packages/cli/src/utils/sandbox-macos-permissive-proxied.sb",
+    "sandbox-macos-restrictive-closed.sb": "packages/cli/src/utils/sandbox-macos-restrictive-closed.sb",
+    "sandbox-macos-restrictive-open.sb": "packages/cli/src/utils/sandbox-macos-restrictive-open.sb",
+    "sandbox-macos-restrictive-proxied.sb": "packages/cli/src/utils/sandbox-macos-restrictive-proxied.sb"
+  }
+}
